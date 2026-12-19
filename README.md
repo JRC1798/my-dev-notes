@@ -1,24 +1,31 @@
-# my-dev-notes
-# Docker 安装与使用注意事项（双系统 / 代理环境）
+# 开发笔记（Dev Notes）
 
-## 1. 环境前提：必须使用真实硬盘安装的系统
-- **不要在 Live USB / Live 镜像环境中运行 Docker**。
-  - Live 环境根文件系统 `/` 通常挂载为 `overlay`（`/cow`），而 Docker 默认存储驱动 `overlay2` 不支持“overlay 套 overlay”，会报 `invalid argument`。
-  - 验证命令：`findmnt /` 或 `df -Th /`，正常应为 `/dev/nvme0n1pX` 且类型为 `ext4`。
-- 预留足够的磁盘空间（建议 ≥ 20GB 空闲），否则拉取镜像和解压层会失败。
-- 双系统安装时，手动分区需将预留的“未分配空间”格式化为 `ext4` 并挂载到 `/`，EFI 分区沿用原 Windows 的，不要格式化。
+个人开发学习笔记整理，持续更新。
 
-## 2. 安装 Docker 后配置代理（关键）
-Docker 守护进程默认不继承终端的环境变量，必须单独为 systemd 配置代理。
+## 📁 目录结构
 
-### 配置 systemd 代理
-```bash
-sudo mkdir -p /etc/systemd/system/docker.service.d
-sudo tee /etc/systemd/system/docker.service.d/http-proxy.conf > /dev/null <<'EOF'
-[Service]
-Environment="HTTP_PROXY=http://<代理IP>:<端口>"
-Environment="HTTPS_PROXY=http://<代理IP>:<端口>"
-Environment="NO_PROXY=localhost,127.0.0.1"
-EOF
-sudo systemctl daemon-reload
-sudo systemctl restart docker
+```text
+.
+├── README.md
+├── Git使用总结.md
+├── Linux与Windows代理配置.md
+└── Docker安装与常用命令.md
+```
+
+## 📚 内容导航
+
+| 文档 | 内容简介 |
+| :--- | :--- |
+| [Git使用总结](./Git使用总结.md) | Git 基础概念、安装配置、常用命令、上传/拉取流程、常见问题 |
+| [Linux与Windows代理配置](./Linux与Windows代理配置.md) | Linux 与 Windows 下 HTTP 代理的临时/永久配置、Git 代理、yum 代理、验证与重置 |
+| [Docker安装与常用命令](./Docker安装与常用命令.md) | Docker 安装、代理配置、镜像源加速、镜像与容器常用命令 |
+
+## ✍️ 说明
+
+- 所有文档均为个人学习过程中的总结，内容以实用为主。
+- 部分内容参考自公开博客与官方文档，已在相应位置注明来源。
+- 欢迎交流指正。
+
+## 📄 许可
+
+本仓库内容遵循 CC 4.0 BY-SA 协议，转载请注明出处。
