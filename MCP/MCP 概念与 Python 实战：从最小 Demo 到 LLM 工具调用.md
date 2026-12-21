@@ -91,11 +91,36 @@ http://127.0.0.1:8000/mcp
 
 ---
 
-## 4. 传输与启动方式
+## 4. 最小 MCP Client
+
+`client.py`：
+
+```python
+import anyio
+from mcp import Client
+
+async def main() -> None:
+    async with Client("http://127.0.0.1:8000/mcp") as client:
+        tools = await client.list_tools()
+        for tool in tools.tools:
+            print(f"- {tool.name}: {tool.description}")
+
+        result = await client.call_tool("get_current_time", {})
+        print("当前时间:", result.content[0].text)
+
+if __name__ == "__main__":
+    anyio.run(main)
+```
+
+> `Client(url)` 只是选择传输方式，进入 `async with` 时才连接并协商协议，不需要手动 `initialize()`。
+
+---
+
+## 5. 传输与启动方式
 
 `mcp.run(transport=...)` 决定 Server 以什么方式对外提供服务。同一个 Server 对象，换个 `transport` 就能换一种形态。
 
-### 4.1 stdio（默认）
+### 5.1 stdio（默认）
 
 ```python
 if __name__ == "__main__":
@@ -107,7 +132,7 @@ if __name__ == "__main__":
 - 不需要 `host`、`port` 等 HTTP 参数，传了会报错。
 - 客户端侧通过 stdio 启动配置连接，而不是 URL。
 
-### 4.2 Streamable HTTP
+### 5.2 Streamable HTTP
 
 ```python
 if __name__ == "__main__":
@@ -134,7 +159,7 @@ if __name__ == "__main__":
 - `json_response=True` 时，单次请求内**无法回调客户端**，工具里若使用 `ctx.elicit()`、采样等会抛出 `NoBackChannelError`。
 - `stateless_http=True` 只影响仍走 `initialize` 握手的旧版客户端（≤2025-11-25），让其不再要求 `Mcp-Session-Id`；对使用新版协议的客户端不起作用。
 
-### 4.3 SSE（已弃用，仅兼容）
+### 5.3 SSE（已弃用，仅兼容）
 
 ```python
 if __name__ == "__main__":
@@ -148,31 +173,6 @@ if __name__ == "__main__":
 ```
 
 SSE 在 2025-03-26 协议修订版中已被 Streamable HTTP 取代。新项目不应基于 SSE 构建，仅用于兼容尚未迁移的旧客户端。
-
----
-
-## 5. 最小 MCP Client
-
-`client.py`：
-
-```python
-import anyio
-from mcp import Client
-
-async def main() -> None:
-    async with Client("http://127.0.0.1:8000/mcp") as client:
-        tools = await client.list_tools()
-        for tool in tools.tools:
-            print(f"- {tool.name}: {tool.description}")
-
-        result = await client.call_tool("get_current_time", {})
-        print("当前时间:", result.content[0].text)
-
-if __name__ == "__main__":
-    anyio.run(main)
-```
-
-> `Client(url)` 只是选择传输方式，进入 `async with` 时才连接并协商协议，不需要手动 `initialize()`。
 
 ---
 
